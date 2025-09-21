@@ -1,0 +1,332 @@
+{
+  "Produksi_Baglog": {
+    "primary_key": "BaglogID",
+    "columns": [
+      {
+        "name": "BaglogID",
+        "type": "TEXT",
+        "required": true,
+        "note": "UNIQUEID() di AppSheet"
+      },
+      {
+        "name": "Batch",
+        "type": "TEXT"
+      },
+      {
+        "name": "Tanggal_Mixer",
+        "type": "DATE"
+      },
+      {
+        "name": "Tanggal_Pasteurisasi",
+        "type": "DATE"
+      },
+      {
+        "name": "Jam_Tahan_98C",
+        "type": "NUMBER",
+        "unit": "jam"
+      },
+      {
+        "name": "Berat_g",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Formula",
+        "type": "ENUM",
+        "valid": [
+          "Final",
+          "Safer",
+          "Ekonomis"
+        ],
+        "default": "Safer"
+      },
+      {
+        "name": "Status",
+        "type": "ENUM",
+        "valid": [
+          "Aktif",
+          "Kontam",
+          "Habis"
+        ],
+        "default": "Aktif"
+      },
+      {
+        "name": "Rak",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Tingkat",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Catatan",
+        "type": "LONGTEXT"
+      }
+    ]
+  },
+  "Inokulasi": {
+    "columns": [
+      {
+        "name": "BaglogID",
+        "type": "TEXT"
+      },
+      {
+        "name": "Tanggal_Inokulasi",
+        "type": "DATE"
+      },
+      {
+        "name": "Dosis_Spawn_g",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Kode_Spawn",
+        "type": "TEXT"
+      },
+      {
+        "name": "Operator",
+        "type": "TEXT"
+      }
+    ]
+  },
+  "Perawatan_Harian": {
+    "columns": [
+      {
+        "name": "Tanggal",
+        "type": "DATE"
+      },
+      {
+        "name": "Rak",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Misting",
+        "type": "ENUM",
+        "valid": [
+          "Y",
+          "N"
+        ]
+      },
+      {
+        "name": "Ventilasi_menit",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Suhu_C",
+        "type": "NUMBER"
+      },
+      {
+        "name": "RH_pct",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Catatan",
+        "type": "LONGTEXT"
+      }
+    ]
+  },
+  "Panen_Harian": {
+    "columns": [
+      {
+        "name": "Tanggal",
+        "type": "DATE"
+      },
+      {
+        "name": "Rak",
+        "type": "NUMBER"
+      },
+      {
+        "name": "BaglogID",
+        "type": "TEXT"
+      },
+      {
+        "name": "Berat_kg",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Grade",
+        "type": "ENUM",
+        "valid": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      {
+        "name": "Pembeli",
+        "type": "TEXT"
+      }
+    ]
+  },
+  "Stok_Bahan": {
+    "columns": [
+      {
+        "name": "Bahan",
+        "type": "TEXT"
+      },
+      {
+        "name": "Satuan",
+        "type": "TEXT"
+      },
+      {
+        "name": "Qty",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Min_Threshold",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Harga",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Supplier",
+        "type": "TEXT"
+      },
+      {
+        "name": "Terakhir_Beli",
+        "type": "DATE"
+      }
+    ]
+  },
+  "Formulasi": {
+    "columns": [
+      {
+        "name": "Nama_Formulasi",
+        "type": "TEXT"
+      },
+      {
+        "name": "SG_kg",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Dedak_kg",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Jagung_kg",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Kapur_kg",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Air_L",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Estimasi_Baglog_per_Molen",
+        "type": "NUMBER"
+      }
+    ],
+    "default": "Safer"
+  },
+  "Kumbung_Rak": {
+    "columns": [
+      {
+        "name": "Rak",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Kapasitas",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Terisi",
+        "type": "NUMBER"
+      },
+      {
+        "name": "CO2_ppm",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Catatan",
+        "type": "LONGTEXT"
+      }
+    ]
+  },
+  "Pasteurisasi_Log": {
+    "columns": [
+      {
+        "name": "Kode_Pasteurisasi",
+        "type": "TEXT"
+      },
+      {
+        "name": "Tanggal_Mulai",
+        "type": "DATETIME"
+      },
+      {
+        "name": "Jam_Mulai",
+        "type": "TIME"
+      },
+      {
+        "name": "Jam_Temp_98C",
+        "type": "TIME"
+      },
+      {
+        "name": "Jam_Selesai",
+        "type": "TIME"
+      },
+      {
+        "name": "Beban_baglog",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Bahan_Bakar",
+        "type": "TEXT"
+      },
+      {
+        "name": "Operator",
+        "type": "TEXT"
+      }
+    ]
+  },
+  "Target_Produksi": {
+    "columns": [
+      {
+        "name": "Bulan",
+        "type": "TEXT"
+      },
+      {
+        "name": "Target_Baglog",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Target_Panen_kg",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Realisasi_Baglog",
+        "type": "NUMBER"
+      },
+      {
+        "name": "Realisasi_Panen_kg",
+        "type": "NUMBER"
+      }
+    ]
+  },
+  "Alerts_Log": {
+    "columns": [
+      {
+        "name": "Waktu",
+        "type": "DATETIME"
+      },
+      {
+        "name": "Jenis_Alert",
+        "type": "TEXT"
+      },
+      {
+        "name": "Detail",
+        "type": "LONGTEXT"
+      },
+      {
+        "name": "Ditindak",
+        "type": "ENUM",
+        "valid": [
+          "Y",
+          "N"
+        ]
+      }
+    ]
+  }
+}

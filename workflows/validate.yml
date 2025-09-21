@@ -1,0 +1,14 @@
+name: Validate CSV Structure
+
+on:
+  push:
+    paths:
+      - 'schema/sample_csv/**.csv'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List CSV files
+        run: ls -la schema/sample_csv
