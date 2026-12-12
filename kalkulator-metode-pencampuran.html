@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator penjamuran</title>
+<style>
+:root{--bg:#e9e6de;--card:#f4f2ec;--ink:#2e2c28;--ink2:#6a665c;--line:#d8d4c8;--neu:#e2ded3;--acc:#3a8a78;--hero:#2f5d54;--heroink:#e9f2ee;
+--good:#3a5a22;--goodbg:#dde8d0;--bad:#8a3b37;--badbg:#f0d9d6;--warn:#7a5420;--warnbg:#f1e4c8;
+--c1:#5a8dc2;--c2:#d98a58;--c3:#4aa392;--c4:#d6a84a;--c5:#c77b9a;--c6:#6aa056;--c7:#8473c8;--c8:#cc6663}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--ink:#e6e3da;--ink2:#a5a297;--line:#353430;--neu:#2c2b28;--acc:#6cc2ad;--hero:#1b3a34;--heroink:#dcefe8;--good:#c4dca0;--goodbg:#2f4a1d;--bad:#f1c4c1;--badbg:#6b2e2b;--warn:#f0cd8a;--warnbg:#5a421c;--c1:#7aa6d6;--c2:#e5a171;--c3:#68bdac;--c4:#e0b963;--c5:#d994b0;--c6:#86b873;--c7:#9d8ddb;--c8:#dc807d}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222220;--ink:#e6e3da;--ink2:#a5a297;--line:#353430;--neu:#2c2b28;--acc:#6cc2ad;--hero:#1b3a34;--heroink:#dcefe8;--good:#c4dca0;--goodbg:#2f4a1d;--bad:#f1c4c1;--badbg:#6b2e2b;--warn:#f0cd8a;--warnbg:#5a421c;--c1:#7aa6d6;--c2:#e5a171;--c3:#68bdac;--c4:#e0b963;--c5:#d994b0;--c6:#86b873;--c7:#9d8ddb;--c8:#dc807d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero{background:var(--hero);color:var(--heroink);padding:22px 16px 64px}
+.in{max-width:1100px;margin:0 auto}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.hero h1{font-size:23px;font-weight:500;margin:0 0 4px}
+.hero p{margin:0;font-size:14px;opacity:.85;max-width:620px}
+.hero button{background:transparent;color:var(--heroink);border-color:rgba(255,255,255,.3)}
+.main{max-width:1100px;margin:-44px auto 0;padding:0 16px 48px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:thin}
+.tb{white-space:nowrap;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tb i{width:9px;height:9px;border-radius:50%;background:var(--tc)}
+.tb.on{border-color:var(--tc);box-shadow:inset 0 -3px 0 var(--tc);font-weight:500}
+.panel{display:none}.panel.on{display:block}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.layout{grid-template-columns:350px minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:500;margin:0 0 12px}
+details.g{border-bottom:1px solid var(--line);padding:2px 0 8px;margin-bottom:6px}
+details.g:last-of-type{border-bottom:none}
+summary{cursor:pointer;font-weight:500;font-size:14px;padding:8px 0;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--ink2)}
+details[open] summary::after{content:"\2212"}
+.f{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;margin-bottom:8px}
+.f.w{grid-template-columns:1fr}
+.f label{font-size:13px;color:var(--ink2);line-height:1.35}
+input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-size:15px;text-align:right}
+.f.w input{text-align:left}
+input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button{height:34px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+button:hover{background:var(--neu)}
+.chips button.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.k .t{font-size:12px;color:var(--ink2)}
+.k .v{font-size:21px;font-weight:500;line-height:1.25;word-break:break-word}
+.k .s{font-size:12px;color:var(--ink2)}
+.k.good{background:var(--goodbg);color:var(--good);border-color:transparent}.k.good .t,.k.good .s{color:var(--good)}
+.k.bad{background:var(--badbg);color:var(--bad);border-color:transparent}.k.bad .t,.k.bad .s{color:var(--bad)}
+.k.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}.k.warn .t,.k.warn .s{color:var(--warn)}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--ink2);font-size:12px}
+tr.tot td{font-weight:500;border-bottom:none}
+.note{font-size:13px;border-radius:10px;padding:10px 12px;margin-bottom:16px;background:var(--warnbg);color:var(--warn)}
+.note.good{background:var(--goodbg);color:var(--good)}.note.bad{background:var(--badbg);color:var(--bad)}
+.rec{border-left:4px solid var(--acc);background:var(--neu);padding:12px 14px;border-radius:10px;margin-bottom:16px}.rec h2{margin:0 0 8px;font-size:15px;font-weight:500}.rec ul{margin:0;padding-left:20px;font-size:14px}.rec li{margin:4px 0}.rec strong{font-weight:600}.auto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.auto-box{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}.auto-box b{display:block;font-size:13px;margin-bottom:3px}.auto-box span{font-size:13px;color:var(--ink2)}
+.source{font-size:12px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.source a{color:var(--acc)}
+.donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut svg{width:150px;height:150px;flex:none}
+.leg{flex:1;min-width:170px;font-size:13px}
+.leg div{display:flex;align-items:center;gap:8px;padding:2px 0}
+.leg i{width:10px;height:10px;border-radius:2px;flex:none}
+.leg b{font-weight:400;margin-left:auto;color:var(--ink2)}
+.bar{display:grid;grid-template-columns:78px 1fr 92px;gap:8px;align-items:center;font-size:13px;margin-bottom:8px}
+.bar .tr{height:16px;background:var(--neu);border-radius:5px;overflow:hidden;display:block}
+.bar .fl{height:100%;display:block;border-radius:5px}
+.bar span:last-child{text-align:right}
+.hm td{text-align:center;font-size:12px;padding:8px 3px;border:2px solid var(--card)}
+.hm th{text-align:center}
+.sm{font-size:12px;color:var(--ink2);margin:8px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sl{display:grid;grid-template-columns:104px 1fr 78px;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.sl input[type=range]{height:24px;padding:0;border:none;background:none;accent-color:var(--acc)}
+.sl b{color:var(--ink);font-weight:500;text-align:right}
+.tl{position:relative;margin:0;padding:0 0 0 18px;list-style:none;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px 12px}
+.tl li::before{content:"";position:absolute;left:-26px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--dc);border:2px solid var(--card)}
+.tl b{font-weight:500}.tl span{display:block;font-size:13px;color:var(--ink2)}
+.lv{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.lv .k .v{font-size:19px}
+ul.ck{margin:0;padding-left:18px;font-size:14px}ul.ck li{margin-bottom:4px}
+@media print{.hero{background:none;color:#000;padding:0}.tabs,.chips,.row,.sl,.hero button{display:none}.main{margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in"><div class="top">
+<div><h1>Kalkulator penjamuran lengkap</h1><p>Biaya, media, steam, kumbung, jadwal, dan otomatisasi untuk budidaya jamur tiram. Angka bisa diubah, hasil dihitung langsung.</p></div>
+<button id="theme">Tema: otomatis</button>
+</div></div></div>
+<div class="main">
+<nav class="tabs" id="tabs"></nav>
+<div id="panels"></div>
+</div>
+
+<script>
+function nowLocal(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);}
+function today(){return nowLocal().slice(0,10);}
+var TABS=[["Biaya dan laba","--c3"],["Media dan resep","--c4"],["Steam dan gagal","--c2"],["Kumbung","--c1"],["Jadwal","--c7"],["Otomatisasi","--c5"],["Panen dan mutu","--c6"],["ROI & cash flow","--c7"],["Kunci lapangan","--c8"],["Metode pencampuran","--c4"]];
+var G=[
+[
+{t:"Jumlah baglog",f:[{id:"bg",l:"Target jumlah baglog",d:5000}]},
+{t:"Resep per 1 karung (20 kg serbuk)",f:[
+ {id:"bpk",l:"Baglog per karung",d:42},{id:"ded",l:"Dedak (kg)",d:3},{id:"kap",l:"Kapur (kg)",d:0.4},{id:"air",l:"Air total (liter)",d:26.5},{id:"bot",l:"Bibit (botol)",d:3}]},
+{t:"Harga bahan",f:[
+ {id:"pSG",l:"Serbuk gergaji (Rp/karung)",d:5000},{id:"pDed",l:"Dedak (Rp/kg)",d:4500},{id:"pKap",l:"Kapur (Rp/kg)",d:1000},{id:"pBot",l:"Bibit (Rp/botol)",d:5000}]},
+{t:"Plastik, steam, upah",f:[
+ {id:"pPlKg",l:"Plastik (Rp/kg)",d:54000},{id:"isi",l:"Isi plastik (lembar/kg)",d:186},{id:"pCin",l:"Cincin, kapas, karet (Rp/baglog)",d:0},{id:"pBb",l:"Biaya steam (Rp/steam)",d:25000},{id:"pUp",l:"Upah (Rp/baglog)",d:400}]},
+{t:"Produksi",f:[{id:"bps",l:"Baglog per steam",d:57},{id:"stw",l:"Steam per minggu",d:5}]},
+{t:"Panen dan penjualan",f:[
+ {id:"gag",l:"Baglog gagal (%)",d:10},{id:"hsl",l:"Hasil per baglog sehat (kg)",d:0.4},{id:"hr",l:"Lama masa panen (hari)",d:100},{id:"jual",l:"Harga jual (Rp/kg)",d:12000}]}
+],
+[
+{t:"Kadar air media",f:[
+ {id:"wS",l:"Kadar air serbuk kering (%)",d:10},{id:"wD",l:"Kadar air dedak (%)",d:10},{id:"tgt",l:"Target kadar air media (%)",d:58},{id:"nK",l:"Jumlah karung yang dibuat",d:1}]},
+{t:"Cek dari hasil timbang",f:[
+ {id:"wgt",l:"Berat 1 baglog jadi (kg)",d:1.18},{id:"botG",l:"Isi 1 botol bibit (gram)",d:135}]},
+{t:"Cek pH",f:[{id:"ph",l:"pH media terukur",d:7}]}
+],
+[
+{t:"Batas waktu steam",f:[
+ {id:"tCamp",l:"Waktu air mulai dicampur",d:"now",w:1,ty:"datetime-local"},
+ {id:"jeda",l:"Batas jeda air ke api steam (jam)",d:6},{id:"tPan",l:"Pemanasan sampai suhu inti 95°C (jam)",d:2},{id:"dSt",l:"Lama steam sejak suhu inti 95°C (jam)",d:7},{id:"dDin",l:"Pendinginan sampai 30°C (jam)",d:16}]},
+{t:"Catatan gagal satu batch",f:[
+ {id:"nT",l:"Baglog yang ditabur",d:100},{id:"nG",l:"Baglog gagal atau terkontaminasi",d:10},{id:"nKo",l:"Baglog kontrol tanpa bibit",d:3},{id:"nKg",l:"Kontrol yang berjamur",d:0}]}
+],
+[
+{t:"Ukuran kumbung",f:[
+ {id:"kP",l:"Panjang (m)",d:10},{id:"kL",l:"Lebar (m)",d:5},{id:"kTs",l:"Tinggi sisi selatan (m)",d:4},{id:"kTu",l:"Tinggi sisi utara (m)",d:3},{id:"kB",l:"Baglog berbuah di kumbung",d:5000}]},
+{t:"CO₂ dan ventilasi",f:[
+ {id:"gC",l:"CO₂ per baglog berbuah (g/jam, asumsi)",d:0.5},{id:"cT",l:"Target CO₂ (ppm)",d:1000},{id:"cO",l:"CO₂ udara luar (ppm)",d:420},{id:"ach",l:"Rencana pertukaran udara (kali/jam)",d:12},{id:"fC",l:"Kapasitas 1 exhaust fan (m³/jam)",d:3000},{id:"fD",l:"Efisiensi fan terpasang (%)",d:70},{id:"por",l:"Porositas paranet (%)",d:50}]},
+{t:"Kabut",f:[
+ {id:"nJ",l:"Jarak antar nozzle (m)",d:2},{id:"nBr",l:"Jumlah baris nozzle",d:2},{id:"nFl",l:"Debit 1 nozzle (ml/menit)",d:70},{id:"nMn",l:"Menit menyala per jam",d:15},{id:"nJm",l:"Jam aktif per hari",d:12},{id:"tkL",l:"Tangki air (liter)",d:500}]}
+],
+[
+{t:"Siklus",f:[
+ {id:"tgl",l:"Tanggal tabur",d:"today",w:1,ty:"date"},{id:"hM",l:"Miselium penuh (hari)",d:40},{id:"hP",l:"Pinhead muncul (hari)",d:45},{id:"hB",l:"Bersih-bersih antar siklus (hari)",d:7}]}
+],
+[
+{t:"Setpoint dan logika kontrol",f:[
+ {id:"rhInc",l:"RH inkubasi (%)",d:75},{id:"rhFr",l:"RH pembentukan tubuh buah (%)",d:90},{id:"tMin",l:"Suhu minimum (°C)",d:24},{id:"tMax",l:"Suhu maksimum (°C)",d:28},{id:"co2Al",l:"Alarm CO₂ (ppm)",d:1500},{id:"mistOn",l:"Kabut sekali nyala (detik)",d:20},{id:"mistGap",l:"Jeda minimal kabut (menit)",d:10},{id:"fanOn",l:"Kipas per siklus (menit)",d:5},{id:"sample",l:"Interval baca sensor (detik)",d:30}]},
+ {t:"Level 1: tanpa ESP32",f:[
+ {id:"aHy",l:"Hygrostat + probe (Rp)",d:150000},{id:"aPm",l:"Pompa diafragma + adaptor (Rp)",d:275000},{id:"aNz",l:"Nozzle + selang (Rp)",d:200000},{id:"aTm",l:"Timer interval (Rp)",d:115000},{id:"aFn",l:"Exhaust fan (Rp)",d:375000}]},
+{t:"Tambahan Level 2: ESP32",f:[
+ {id:"aEs",l:"ESP32 (Rp)",d:85000},{id:"aSh",l:"Sensor SHT31 (Rp)",d:225000},{id:"aRl",l:"Relay 2 kanal (Rp)",d:60000},{id:"aCa",l:"Catu daya (Rp)",d:60000},{id:"aBx",l:"Box, kabel, terminal (Rp)",d:100000}]},
+{t:"Opsional",f:[{id:"aMh",l:"Sensor CO₂ MH-Z19B (Rp)",d:375000},{id:"aSo",l:"Solenoid kabut atap (Rp)",d:150000},{id:"aSi",l:"Kipas sirkulasi 2 unit (Rp)",d:750000}]},
+{t:"Pemakaian",f:[{id:"nKu",l:"Jumlah kumbung",d:1},{id:"thn",l:"Lama pakai (tahun)",d:3},{id:"sik",l:"Siklus per tahun",d:2},{id:"mdl",l:"Modal yang disiapkan (Rp)",d:25000000}]},
+ {t:"Utilitas dan cahaya",f:[{id:"tarif",l:"Tarif listrik (Rp/kWh)",d:1500},{id:"pomW",l:"Daya pompa/kabut (W)",d:250},{id:"fanW",l:"Daya fan total (W)",d:150},{id:"jamP",l:"Jam pompa per hari",d:3},{id:"jamF",l:"Jam fan per hari",d:6},{id:"lampW",l:"Daya lampu (W)",d:20},{id:"jamL",l:"Jam lampu per hari",d:12}]}
+],
+[
+ {t:"Panen, grade, dan pascapanen",f:[{id:"f1",l:"Porsi flush 1 (%)",d:40},{id:"f2",l:"Porsi flush 2 (%)",d:25},{id:"f3",l:"Porsi flush 3 (%)",d:20},{id:"f4",l:"Porsi flush 4 (%)",d:15},{id:"gA",l:"Grade A (%)",d:70},{id:"gB",l:"Grade B (%)",d:20},{id:"gR",l:"Reject (%)",d:10},{id:"hA",l:"Harga Grade A (Rp/kg)",d:15000},{id:"hB",l:"Harga Grade B (Rp/kg)",d:9000},{id:"pck",l:"Berat per kemasan (gram)",d:250},{id:"pckC",l:"Biaya kemasan (Rp/unit)",d:800},{id:"capD",l:"Kapasitas penanganan per hari (kg)",d:30},{id:"smp",l:"Umur simpan segar (hari)",d:5},{id:"dW",l:"Rendemen kering (%)",d:10},{id:"dP",l:"Harga jual kering (Rp/kg)",d:65000}]},
+ {t:"Pencatatan batch",f:[{id:"batch",l:"Kode batch",d:"B-001",w:1},{id:"operator",l:"Operator",d:"",w:1},{id:"catatan",l:"Catatan mutu atau gejala",d:"",w:1}] }
+],
+[
+ {t:"Horizon dan kapasitas",f:[{id:"roiYear",l:"Horizon simulasi (tahun)",d:3},{id:"roiCyc",l:"Siklus per tahun",d:2},{id:"roiBg",l:"Baglog per siklus",d:5000},{id:"roiFail",l:"Gagal/kontaminasi (%)",d:10},{id:"roiYield",l:"Hasil sehat (kg/baglog)",d:0.4},{id:"roiPrice",l:"Harga jual rata-rata (Rp/kg)",d:12000}]},
+ {t:"Biaya dan investasi",f:[{id:"roiVar",l:"Biaya variabel per baglog (Rp)",d:3500},{id:"roiFix",l:"Biaya tetap per siklus (Rp)",d:1500000},{id:"roiCap",l:"Investasi awal/capex (Rp)",d:25000000},{id:"roiMaint",l:"Perawatan per siklus (Rp)",d:500000},{id:"roiWC",l:"Modal kerja awal (Rp)",d:5000000}]},
+ {t:"Skenario keuangan",f:[{id:"roiPriceG",l:"Kenaikan harga per tahun (%)",d:3},{id:"roiCostG",l:"Kenaikan biaya per tahun (%)",d:3},{id:"roiDisc",l:"Tingkat diskonto per tahun (%)",d:8},{id:"roiTax",l:"Pajak/biaya transaksi (%)",d:0},{id:"roiDelay",l:"Jeda penerimaan (siklus)",d:0}]}
+],
+[
+ {t:"Empat kunci lapangan",f:[{id:"pasMethod",l:"Metode pasteurisasi (steam/air panas/kapur)",d:"steam",w:1},{id:"drySub",l:"Substrat kering (kg/batch)",d:20},{id:"spawnPct",l:"Bibit terhadap substrat (%)",d:8},{id:"moistAct",l:"Kadar air aktual (%)",d:58},{id:"phBath",l:"pH rendaman/ukur media",d:7}]},
+ {t:"Validasi proses pasteurisasi",f:[{id:"pasTemp",l:"Suhu media/air pasteurisasi (°C)",d:95},{id:"pasTime",l:"Lama tahan (jam)",d:7},{id:"coreTemp",l:"Suhu inti terakhir (°C)",d:95},{id:"coolTime",l:"Lama pendinginan (jam)",d:16},{id:"inocTemp",l:"Suhu saat tabur (°C)",d:30}]},
+ {t:"Skenario SG rendam semalam",f:[{id:"soakIn",l:"Air masuk saat rendam (L)",d:30},{id:"soakOut",l:"Air terbuang setelah rendam (L)",d:5},{id:"soakH",l:"Lama rendam (jam)",d:12},{id:"postWater",l:"Air tambahan setelah dedak+kapur (L)",d:4},{id:"targetMo8",l:"Target kadar air akhir (%)",d:58},{id:"sgNote",l:"Bau/tekstur setelah rendam",d:"normal",w:1},{id:"dedMethod",l:"Perlakuan dedak (kering/rebus/kukus)",d:"kering",w:1},{id:"dedWater",l:"Air untuk dedak (L)",d:2},{id:"dedDrain",l:"Air terbuang dari dedak (L)",d:0},{id:"dedTemp",l:"Suhu pemanasan dedak (°C)",d:85},{id:"dedTime",l:"Lama tahan dedak (jam)",d:0.25},{id:"dedCool",l:"Suhu dedak saat dicampur (°C)",d:30}]},
+ {t:"Kondisi kumbung aktual",f:[{id:"roomTemp",l:"Suhu ruang aktual (°C)",d:24},{id:"rhAct",l:"RH aktual (%)",d:90},{id:"co2Act",l:"CO₂ aktual (ppm)",d:800},{id:"lightH",l:"Jam cahaya per hari",d:12},{id:"airNote",l:"Catatan lapangan",d:"",w:1}]}
+],
+[
+ {t:"Pilihan metode",f:[{id:"mixMethod",l:"Metode (bulk/rendam SG/layering)",d:"bulk",w:1},{id:"mixWaterMode",l:"Urutan air (bertahap/sekali)",d:"bertahap",w:1},{id:"spawnMode",l:"Distribusi bibit (bulk/lapis)",d:"bulk",w:1}]},
+ {t:"Kontrol keseragaman",f:[{id:"mixGap",l:"Jeda campur akhir ke steam (jam)",d:1},{id:"mixScore",l:"Keseragaman adukan (1–5)",d:4},{id:"bagWeight",l:"Berat target baglog (kg)",d:1.18},{id:"bagSpread",l:"Selisih berat antarbaglog (%)",d:2},{id:"sampleMix",l:"Jumlah sampel timbang",d:5}]},
+ {t:"Kapasitas dan kebersihan",f:[{id:"mixKg",l:"Bahan per batch (kg)",d:100},{id:"mixPeople",l:"Jumlah orang mengaduk",d:2},{id:"cleanScore",l:"Skor kebersihan area (1–5)",d:4},{id:"spawnAfter",l:"Suhu saat bibit dicampur (°C)",d:28}]}
+]
+];
+var BG=[1000,2500,5000,10000];
+var KEY="kalkulator_penjamuran_final";
+var COLV=["--c1","--c2","--c3","--c4","--c5","--c6","--c7","--c8"];
+function el(i){return document.getElementById(i);}
+function dfmt(x){return String(x).replace(".",",");}
+function defv(x){return x.d==="now"?nowLocal():(x.d==="today"?today():dfmt(x.d));}
+var cur=0;
+var tabsEl=el("tabs"),panels=el("panels");
+var OUT=[
+'<div id="warn0"></div><div class="kpi" id="kpi0"></div><div class="card"><h2>Skenario cepat</h2><div class="sl"><span>Baglog gagal</span><input type="range" id="sGag" min="0" max="40" step="1"><b id="vGag"></b></div><div class="sl"><span>Hasil per baglog</span><input type="range" id="sHsl" min="0.1" max="0.8" step="0.05"><b id="vHsl"></b></div><div class="sl"><span>Harga jual</span><input type="range" id="sJual" min="5000" max="30000" step="500"><b id="vJual"></b></div><p class="sm" id="sNote"></p></div><div class="two"><div class="card"><h2>Komposisi biaya</h2><div class="donut"><svg viewBox="0 0 42 42" id="donut" role="img" aria-label="Diagram komposisi biaya"></svg><div class="leg" id="leg"></div></div></div><div class="card"><h2>Biaya, pendapatan, laba</h2><div id="bars"></div><p class="sm" id="bepNote"></p></div></div><div class="card"><h2>Laba menurut persen gagal dan harga jual</h2><table class="hm" id="hm"></table><p class="sm">Hijau untung, merah rugi. Garis tebal menandai angka Anda sekarang, dibulatkan ke baris dan kolom terdekat.</p></div><div class="two"><div class="card"><h2>Kebutuhan bahan</h2><table id="tBahan"></table></div><div class="card"><h2>Rincian biaya</h2><table id="tBiaya"></table></div></div><div class="two"><div class="card"><h2>Takaran 1 steam</h2><table id="tSteam"></table><p class="sm" id="steamNote"></p></div><div class="card"><h2>Proyeksi panen</h2><table id="tHasil"></table></div></div><div id="rec0"></div>',
+'<div class="kpi" id="kpi1"></div><div id="note1"></div><div class="two"><div class="card"><h2>Takaran dari target kadar air</h2><table id="t1a"></table></div><div class="card"><h2>Cek dari hasil timbang</h2><table id="t1b"></table><p class="sm" id="s1b"></p></div></div><div id="rec1"></div><div class="card"><h2>Uji genggam dan kepadatan</h2><ul class="ck"><li>Remas segenggam kuat. Tidak boleh ada air menetes deras, paling 1 sampai 2 tetes di sela jari.</li><li>Gumpalan bertahan, lalu retak jika ditekan sedikit.</li><li>Baglog tegak tidak melorot, permukaan rata, jempol masih menekan 2 sampai 3 mm.</li><li>Dedak masuk terakhir, tepat sebelum dikemas. Jangan direndam semalam.</li><li>Timbang 5 baglog tiap batch, selisih berat sekitar 2% saja.</li></ul></div>',
+'<div class="kpi" id="kpi2"></div><div class="two"><div class="card"><h2>Batas waktu per batch</h2><ul class="tl" id="tl2"></ul></div><div class="card"><h2>Hasil gagal dan diagnosis</h2><table id="t2"></table><p class="sm" id="s2"></p></div></div><div class="card"><h2>Cara membaca gejala</h2><table id="t2g"></table></div><div id="rec2"></div>',
+'<div class="kpi" id="kpi3"></div><div id="rec3"></div><div class="two"><div class="card"><h2>Ventilasi</h2><table id="t3a"></table><p class="sm" id="s3a"></p></div><div class="card"><h2>Kabut</h2><table id="t3b"></table><p class="sm" id="s3b"></p></div></div>',
+'<div class="kpi" id="kpi4"></div><div class="card"><h2>Linimasa satu siklus</h2><ul class="tl" id="tl4"></ul></div><div class="card"><h2>Pengisian kumbung</h2><table id="t4"></table><p class="sm" id="s4"></p></div><div id="rec4"></div>',
+'<div class="lv" id="lv5"></div><div class="card"><h2>Mode otomatis yang disarankan</h2><div id="autoPlan" class="auto-grid"></div><p class="sm">Ini adalah logika kendali awal, bukan pengganti kalibrasi sensor. Uji satu zona dulu dan prioritaskan keselamatan listrik serta ventilasi.</p><p class="source">Acuan pengembangan: <a href="https://smallfarms.cornell.edu/resources/methods-of-commercial-mushroom-cultivation-in-the-northeastern-united-states/2-seven-stages-of-cultivation/" target="_blank" rel="noopener">Cornell Small Farms</a> dan <a href="https://ask.ifas.ufl.edu/publication/SS662/pdf" target="_blank" rel="noopener">UF/IFAS</a>. Nilai lokal tetap harus divalidasi dengan data kumbung sendiri.</p></div><div id="rec5"></div><div class="card"><h2>Biaya per baglog</h2><table id="t5"></table><p class="sm">Harga adalah perkiraan awal. Ubah di kiri sesuai harga di toko Anda. Biaya listrik dan perawatan belum dihitung.</p></div>',
+'<div class="kpi" id="kpi6"></div><div id="note6"></div><div class="two"><div class="card"><h2>Distribusi panen per flush</h2><table id="t6f"></table></div><div class="card"><h2>Grade, penjualan, dan kemasan</h2><table id="t6g"></table></div></div><div class="card"><h2>Rencana hari panen</h2><table id="t6p"></table><p class="sm" id="s6"></p></div><div id="rec6"></div>',
+'<div class="kpi" id="kpi7"></div><div id="note7"></div><div class="two"><div class="card"><h2>Ringkasan investasi</h2><table id="t7a"></table></div><div class="card"><h2>Indikator ROI</h2><table id="t7b"></table></div></div><div class="card"><h2>Arus kas per siklus</h2><table id="t7c"></table><p class="sm" id="s7"></p></div><div class="card"><h2>Dasbor target inti dan pengungkit</h2><table id="t7d"></table><p class="sm">Gunakan baris ini untuk memilih intervensi paling murah lebih dulu. Nilai dampak adalah perkiraan per siklus dari asumsi simulasi.</p></div><div id="rec7"></div>',
+'<div class="kpi" id="kpi8"></div><div class="card"><h2>Empat kunci pertumbuhan</h2><div class="auto-grid" id="keys8"></div></div><div class="two"><div class="card"><h2>Keputusan pasteurisasi</h2><table id="t8a"></table></div><div class="card"><h2>Gate sebelum tabur</h2><table id="t8b"></table></div></div><div class="card"><h2>Kondisi aktual vs sasaran</h2><table id="t8c"></table><p class="sm" id="s8"></p></div><div class="card"><h2>Resep SG rendam semalam</h2><table id="t8d"></table><p class="sm" id="s8d"></p></div><div id="rec8"></div>',
+'<div class="kpi" id="kpi9"></div><div class="card"><h2>Urutan kerja yang dipilih</h2><ol class="ck" id="flow9"></ol></div><div class="two"><div class="card"><h2>Risiko metode</h2><table id="t9a"></table></div><div class="card"><h2>Kontrol batch</h2><table id="t9b"></table></div></div><div class="card"><h2>Keputusan pencampuran</h2><table id="t9c"></table><p class="sm" id="s9"></p></div><div id="rec9"></div>'
+];
+TABS.forEach(function(t,i){
+ var b=document.createElement("button");b.className="tb"+(i===0?" on":"");b.style.setProperty("--tc","var("+t[1]+")");
+ b.innerHTML="<i></i>"+t[0];b.onclick=function(){showTab(i);};tabsEl.appendChild(b);
+ var p=document.createElement("section");p.className="panel"+(i===0?" on":"");p.id="p"+i;
+ p.innerHTML='<div class="layout"><div><div class="card" id="in'+i+'"></div></div><div>'+OUT[i]+'</div></div>';
+ panels.appendChild(p);
+});
+function showTab(i){cur=i;Array.prototype.forEach.call(tabsEl.children,function(b,k){b.className="tb"+(k===i?" on":"");});TABS.forEach(function(t,k){el("p"+k).className="panel"+(k===i?" on":"");});try{localStorage.setItem(KEY+"_tab",String(i));}catch(e){}}
+G.forEach(function(groups,i){
+ var host=el("in"+i);
+ if(i===0){var ch=document.createElement("div");ch.className="chips";ch.id="chips";BG.forEach(function(n){var b=document.createElement("button");b.textContent=n.toLocaleString("id-ID")+" baglog";b.dataset.n=n;b.onclick=function(){el("bg").value=String(n);upd();};ch.appendChild(b);});host.appendChild(ch);}
+ if(i===1){var nt=document.createElement("p");nt.className="sm";nt.style.margin="0 0 8px";nt.textContent="Takaran per karung, jumlah baglog, dan bibit diambil dari tab Biaya dan laba.";host.appendChild(nt);}
+ groups.forEach(function(g,gi){
+  var d=document.createElement("details");d.className="g";d.open=(gi<2||i>0&&gi===0);
+  var s=document.createElement("summary");s.textContent=g.t;d.appendChild(s);
+  g.f.forEach(function(x){
+   var r=document.createElement("div");r.className="f"+(x.w?" w":"");
+   var lab=document.createElement("label");lab.setAttribute("for",x.id);lab.textContent=x.l;
+   var inp=document.createElement("input");inp.id=x.id;
+   if(x.ty){inp.type=x.ty;inp.value=defv(x);}else{inp.type="text";inp.inputMode="decimal";inp.value=defv(x);}
+   inp.addEventListener("input",function(){if(x.id==="gag"||x.id==="hsl"||x.id==="jual")syncSl();upd();});
+   r.appendChild(lab);r.appendChild(inp);d.appendChild(r);
+  });
+  host.appendChild(d);
+ });
+});
+if(true){var rr=document.createElement("div");rr.className="row";rr.style.marginTop="8px";rr.innerHTML='<button id="reset">Angka awal</button><button id="copy">Salin ringkasan</button><button id="print">Cetak</button>';el("in0").appendChild(rr);}
+function allIds(){var a=[];G.forEach(function(gs){gs.forEach(function(g){g.f.forEach(function(x){a.push(x);})})});return a;}
+function num(id){var v=parseFloat(String(el(id).value).replace(",","."));return isFinite(v)&&v>=0?v:0;}
+function rp(n){var s=Math.round(Math.abs(n)).toLocaleString("id-ID");return (n<0?"-Rp":"Rp")+s;}
+function jt(n){var a=Math.abs(n);var s=a>=1e6?(a/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt":Math.round(a/1000).toLocaleString("id-ID")+" rb";return (n<0?"-Rp":"Rp")+s;}
+function n1(n){return n.toLocaleString("id-ID",{maximumFractionDigits:1});}
+function n2(n){return n.toLocaleString("id-ID",{maximumFractionDigits:2});}
+function K(t,v,s,cls,cv){return '<div class="k '+(cls||"")+'" style="border-top:3px solid var('+(cv||"--c3")+')"><div class="t">'+t+'</div><div class="v">'+v+'</div><div class="s">'+(s||"&nbsp;")+'</div></div>';}
+function rows(t,head,list){t.innerHTML="<tr>"+head.map(function(x){return "<th>"+x+"</th>"}).join("")+"</tr>"+list.map(function(r){return "<tr"+(r.tot?' class="tot"':"")+">"+r.c.map(function(x){return "<td>"+x+"</td>"}).join("")+"</tr>"}).join("");}
+function pdt(s){var d=new Date(s);return isNaN(d)?new Date():d;}
+function pd(s){var p=String(s).split("-");return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):new Date();}
+function fdt(d){return d.toLocaleString("id-ID",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
+function fd(d){return d.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"long",year:"numeric"});}
+function addH(d,h){return new Date(d.getTime()+h*3600000);}
+function addD(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+var M={};
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c];});}
+function recBox(id,title,items){var h='<div class="rec"><h2>'+title+'</h2><ul>'+items.filter(Boolean).map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';el(id).innerHTML=h;}
+function pctClass(x,good,warn){return x<=good?'good':(x<=warn?'warn':'bad');}
+function calc0(){
+ var bg=num("bg"),bpk=num("bpk")||1,bps=num("bps")||1,stw=num("stw")||1;
+ var ded=num("ded"),kap=num("kap"),air=num("air"),bot=num("bot");
+ var pSG=num("pSG"),pDed=num("pDed"),pKap=num("pKap"),pBot=num("pBot");
+ var pPlKg=num("pPlKg"),isi=num("isi")||1,pCin=num("pCin"),pBb=num("pBb"),pUp=num("pUp");
+ var gag=Math.min(100,num("gag")),hsl=num("hsl"),hr=num("hr")||1,jual=num("jual");
+ var pPl=pPlKg/isi,kar=bg/bpk,steam=Math.ceil(bg/bps);
+ var qDed=kar*ded,qKap=kar*kap,qAir=kar*air,qBot=kar*bot,qPl=bg/isi;
+ var c=[kar*pSG,qDed*pDed,qKap*pKap,qBot*pBot,bg*pPl,steam*pBb,bg*pUp,bg*pCin];
+ var names=["Serbuk gergaji","Dedak","Kapur","Bibit","Plastik","Steam","Upah","Cincin dan lainnya"];
+ var total=c.reduce(function(a,b){return a+b;},0);
+ var sehat=bg*(1-gag/100),panen=sehat*hsl,pend=panen*jual,laba=pend-total;
+ M={bg:bg,total:total,pend:pend,laba:laba,panen:panen,hsl:hsl,jual:jual,gag:gag,sehat:sehat,steam:steam,hr:hr,stw:stw,bps:bps,bpk:bpk};
+ el("warn0").innerHTML=!pCin?'<div class="note">Belum diisi: cincin, kapas, dan karet. Biaya dan laba belum mencakup bahan ini.</div>':"";
+ el("kpi0").innerHTML=K("Total biaya",jt(total),rp(total),"","--c2")+K("Biaya per baglog",rp(bg?total/bg:0),"per baglog sehat "+rp(sehat?total/sehat:0),"","--c1")+K("Pendapatan",jt(pend),n1(panen)+" kg x "+rp(jual),"","--c3")+K("Laba",jt(laba),"per baglog "+rp(bg?laba/bg:0),laba>=0?"good":"bad","--c6");
+ var svg='<circle cx="21" cy="21" r="15.9155" fill="none" style="stroke:var(--neu)" stroke-width="6"/>',cum=0,leg="";
+ c.forEach(function(v,i){var p=total?v/total*100:0;
+  if(p>0)svg+='<circle cx="21" cy="21" r="15.9155" fill="none" style="stroke:var('+COLV[i]+')" stroke-width="6" stroke-dasharray="'+p.toFixed(3)+' '+(100-p).toFixed(3)+'" stroke-dashoffset="'+(25-cum).toFixed(3)+'"/>';
+  cum+=p;if(v>0)leg+='<div><i style="background:var('+COLV[i]+')"></i>'+names[i]+'<b>'+n1(p)+'% '+jt(v)+'</b></div>';});
+ svg+='<text x="21" y="20.5" text-anchor="middle" font-size="4.4" font-weight="500" fill="currentColor">'+rp(bg?total/bg:0)+'</text><text x="21" y="25.5" text-anchor="middle" font-size="3" fill="currentColor" opacity=".65">per baglog</text>';
+ el("donut").innerHTML=svg;el("leg").innerHTML=leg;
+ var mx=Math.max(total,pend,Math.abs(laba),1);
+ function bar(l,v,cv){return '<div class="bar"><span>'+l+'</span><span class="tr"><span class="fl" style="width:'+Math.min(100,Math.abs(v)/mx*100).toFixed(1)+'%;background:var('+cv+')"></span></span><span>'+jt(v)+'</span></div>';}
+ el("bars").innerHTML=bar("Biaya",total,"--c2")+bar("Pendapatan",pend,"--c1")+bar("Laba",laba,laba>=0?"--c6":"--c8");
+ var bepP=panen?total/panen:0,maxG=(bg*hsl*jual)?(1-total/(bg*hsl*jual))*100:0;
+ el("bepNote").textContent="Harga jual impas "+rp(bepP)+" per kg. "+(maxG>0?"Laba masih positif sampai gagal sekitar "+n1(maxG)+"%.":"Dengan harga ini, laba belum positif walau tidak ada baglog yang gagal.");
+ var gs=[5,10,15,20,30],js=[-4000,-2000,0,2000,4000].map(function(o){return Math.max(1000,jual+o);});
+ var cell=[],amax=1;
+ gs.forEach(function(g){var r=[];js.forEach(function(j){var l=bg*(1-g/100)*hsl*j-total;r.push(l);amax=Math.max(amax,Math.abs(l));});cell.push(r);});
+ var ng=gs.reduce(function(b,g,i){return Math.abs(g-gag)<Math.abs(gs[b]-gag)?i:b;},0);
+ var h="<tr><th>Gagal / harga</th>"+js.map(function(j){return "<th>"+rp(j)+"</th>"}).join("")+"</tr>";
+ gs.forEach(function(g,ri){h+="<tr><th>"+g+"%</th>"+cell[ri].map(function(l,ci){var a=Math.min(.7,.12+Math.abs(l)/amax*.55);var bgc=l>=0?"rgba(106,160,86,"+a.toFixed(2)+")":"rgba(204,102,99,"+a.toFixed(2)+")";var cu=(ri===ng&&ci===2)?"outline:2px solid currentColor;outline-offset:-2px;":"";return '<td style="background:'+bgc+';'+cu+'">'+jt(l)+'</td>';}).join("")+"</tr>";});
+ el("hm").innerHTML=h;
+ rows(el("tBahan"),["Bahan","Perlu","Beli"],[
+  {c:["Serbuk gergaji",n1(kar)+" karung",Math.ceil(kar)+" karung"]},{c:["Dedak",n1(qDed)+" kg",Math.ceil(qDed)+" kg"]},{c:["Kapur",n1(qKap)+" kg",Math.ceil(qKap)+" kg"]},{c:["Bibit",n1(qBot)+" botol",Math.ceil(qBot)+" botol"]},{c:["Plastik",n2(qPl)+" kg",Math.ceil(qPl)+" kg"]},{c:["Air",n1(qAir)+" L","-"]}]);
+ var unit=[rp(pSG)+"/karung",rp(pDed)+"/kg",rp(pKap)+"/kg",rp(pBot)+"/botol",rp(pPl)+"/baglog",rp(pBb)+"/steam",rp(pUp)+"/baglog",rp(pCin)+"/baglog"];
+ var bl=names.map(function(n,i){return {c:[n,unit[i],rp(c[i])]};});bl.push({tot:1,c:["Total","",rp(total)]});
+ rows(el("tBiaya"),["Komponen","Satuan","Biaya"],bl);
+ var ks=bps/bpk;
+ rows(el("tSteam"),["Bahan","Per "+bps+" baglog"],[
+  {c:["Serbuk gergaji",n1(ks*20)+" kg ("+n2(ks)+" karung)"]},{c:["Dedak",n2(ks*ded)+" kg"]},{c:["Kapur",n2(ks*kap)+" kg"]},{c:["Air",n1(ks*air)+" L"]},{c:["Bibit",n1(ks*bot)+" botol"]},{c:["Plastik",Math.round(bps)+" lembar"]},
+  {tot:1,c:["Biaya per steam",rp(ks*(pSG+ded*pDed+kap*pKap+bot*pBot)+bps*(pPl+pUp+pCin)+pBb)]}]);
+ el("steamNote").textContent="Dedak "+n1(ded/20*100)+"% dan kapur "+n1(kap/20*100)+"% dari berat serbuk kering.";
+ rows(el("tHasil"),["Ukuran","Nilai"],[
+  {c:["Jumlah steam",steam+" steam"]},{c:["Lama pembuatan",n1(steam/stw)+" minggu"]},{c:["Baglog sehat",n1(sehat)+" baglog"]},{c:["Total panen",n1(panen)+" kg"]},{c:["Rata-rata per hari",n1(panen/hr)+" kg ("+hr+" hari)"]},{c:["Harga jual impas",rp(bepP)+"/kg"]},{tot:1,c:["Laba",rp(laba)]}]);
+ el("sNote").textContent="Dengan gagal "+n1(gag)+"%, hasil "+n2(hsl)+" kg per baglog, dan harga "+rp(jual)+" per kg, laba sekitar "+rp(laba)+" untuk "+Math.round(bg).toLocaleString("id-ID")+" baglog.";
+ recBox("rec0","Rekomendasi otomatis biaya dan laba",[laba<0?"Prioritaskan menurunkan biaya per baglog atau naikkan harga jual; titik impas saat ini "+rp(bepP)+"/kg.":"Margin positif. Sisihkan minimal 5% pendapatan untuk listrik, perawatan, dan baglog gagal.",gag>15?"Persen gagal di atas 15%: jangan menambah kapasitas sebelum penyebab kontaminasi ditemukan.":"Target operasional: pertahankan gagal di bawah 10% dengan kontrol batch.",hsl<0.35?"Hasil per baglog masih rendah; audit kelembapan kumbung, kepadatan, dan waktu panen.":"Catat bobot panen per flush agar asumsi hasil dapat diganti dengan data nyata.","Gunakan pembelian bertahap untuk bahan yang mudah rusak, terutama bibit."]);
+}
+function calc1(){
+ var bpk=num("bpk")||1,ded=num("ded"),kap=num("kap"),air=num("air"),bot=num("bot");
+ var wS=num("wS")/100,wD=num("wD")/100,tg=Math.min(.9,num("tgt")/100),nK=num("nK")||1,wg=num("wgt"),bg=num("botG")/1000,ph=num("ph");
+ var S=20,D=ded,Kp=kap,ini=S*wS+D*wD,mass=S+D+Kp;
+ var wAdd=(tg*mass-ini)/(1-tg);
+ var wTot=wAdd,mTotal=mass+wAdd,bgW=(mTotal+bot*bg)/bpk;
+ var bibitKg=bot*bg,mediaMass=wg*bpk-bibitKg,dry=S*(1-wS)+D*(1-wD)+Kp,wReal=mediaMass-dry,kaReal=mediaMass>0?wReal/mediaMass*100:0;
+ var sel=wTot-air;
+ el("kpi1").innerHTML=K("Air untuk "+n1(tg*100)+"%",n1(wTot)+" L","per karung (resep Anda "+n1(air)+" L)","","--c4")+K("Berat baglog perkiraan",n2(bgW)+" kg","termasuk bibit","","--c2")+K("Dedak",n1(D/S*100)+"%","dari serbuk kering","","--c3")+K("Kapur",n1(Kp/S*100)+"%","dari serbuk kering","","--c7");
+ var nt="";
+ if(Math.abs(sel)>1.5)nt='<div class="note">Air di resep Anda berbeda '+n1(Math.abs(sel))+' L dari hitungan target. '+(sel>0?"Air perhitungan lebih banyak, jadi resep Anda cenderung lebih kering.":"Air resep Anda lebih banyak, jadi media cenderung lebih basah.")+'</div>';
+ else nt='<div class="note good">Air resep Anda sudah dekat dengan target kadar air.</div>';
+ var pn="";
+ if(ph>0){if(ph<6)pn='<div class="note bad">pH '+n1(ph)+' terlalu asam. Tambah kapur sekitar 0,05 kg per karung pada batch berikutnya.</div>';
+ else if(ph<=7.5)pn='<div class="note good">pH '+n1(ph)+' masuk kisaran aman (6,5 sampai 7,5).</div>';
+ else if(ph<=8)pn='<div class="note">pH '+n1(ph)+' agak tinggi. Pantau pertumbuhan miselium, kurangi kapur sedikit jika lambat.</div>';
+ else pn='<div class="note bad">pH '+n1(ph)+' terlalu basa. Kurangi kapur dan pastikan kapur larut merata.</div>';}
+ el("note1").innerHTML=nt+pn;
+ rows(el("t1a"),["Bahan","Per karung","Untuk "+n1(nK)+" karung"],[
+  {c:["Serbuk gergaji",n1(S)+" kg",n1(S*nK)+" kg"]},{c:["Dedak",n2(D)+" kg",n2(D*nK)+" kg"]},{c:["Kapur",n2(Kp)+" kg",n2(Kp*nK)+" kg"]},{c:["Air total",n1(wTot)+" L",n1(wTot*nK)+" L"]},
+  {c:["Air pembasah serbuk (sekitar 68%)",n1(wTot*.68)+" L",n1(wTot*.68*nK)+" L"]},{c:["Air campur saat kemas",n1(wTot*.32)+" L",n1(wTot*.32*nK)+" L"]},{tot:1,c:["Baglog jadi",Math.round(bpk)+"",Math.round(bpk*nK)+""]}]);
+ var st=kaReal>=55&&kaReal<=61?"Dalam kisaran":(kaReal<55?"Agak kering":"Agak basah");
+ rows(el("t1b"),["Ukuran","Nilai"],[{c:["Berat timbang",n2(wg)+" kg"]},{c:["Massa media 1 karung",n1(mediaMass)+" kg"]},{c:["Kadar air perkiraan",n1(kaReal)+"%"]},{tot:1,c:["Penilaian",st]}]);
+ el("s1b").textContent="Perkiraan kasar: berat plastik, kapas, dan cincin diabaikan, dan kadar air bahan kering dianggap sama dengan input. Pastikan dengan uji genggam.";
+ recBox("rec1","Rekomendasi otomatis media",[Math.abs(sel)>1.5?(sel>0?"Tambahkan air bertahap, bukan sekaligus; resep sekarang berpotensi terlalu kering.":"Kurangi air dan aduk merata; resep sekarang berpotensi terlalu basah."):"Pertahankan pembagian air bertahap dan uji genggam setiap batch.",kaReal<55?"Naikkan air sedikit pada batch berikutnya.":kaReal>61?"Kurangi air atau tambah waktu penirisan.":"Kadar air timbang berada di kisaran kerja; tetap validasi dengan uji genggam.",ph<6||ph>8?"Koreksi kapur secara kecil dan ukur ulang pH.":"pH cukup aman.","Simpan catatan berat basah per karung."]);
+}
+function calc2(){
+ var t0=pdt(el("tCamp").value),jd=num("jeda"),tp=num("tPan"),ds=num("dSt"),dd=num("dDin");
+ var fire=addH(t0,jd),fin=addH(fire,tp+ds),rdy=addH(fin,dd);
+ var dc=["--c4","--c2","--c8","--c1","--c6"];
+ var ev=[["Air dicampur",t0,"Dedak masuk terakhir, kemas langsung"],["Api steam paling lambat",fire,"Jeda maksimal "+n1(jd)+" jam"],["Suhu inti 95°C tercapai",addH(fire,tp),"Mulai hitung lama steam "+n1(ds)+" jam"],["Steam selesai",fin,"Matikan dan biarkan turun suhu"],["Siap tabur kira-kira",rdy,"Pastikan suhu baglog 30°C atau kurang"]];
+ el("tl2").innerHTML=ev.map(function(e,i){return '<li style="--dc:var('+dc[i]+')"><b>'+e[0]+'</b><span>'+fdt(e[1])+'. '+e[2]+'</span></li>';}).join("");
+ var nT=num("nT")||1,nG=num("nG"),nKo=num("nKo"),nKg=num("nKg");
+ var pc=nG/nT*100,pk=nKo?nKg/nKo*100:0;
+ var cls=pc<=10?"good":(pc<=15?"warn":"bad"),lab=pc<=10?"Lulus":(pc<=15?"Waspada":"Stop dan cek proses");
+ el("kpi2").innerHTML=K("Persen gagal",n1(pc)+"%",Math.round(nG)+" dari "+Math.round(nT)+" baglog",cls,"--c2")+K("Status",lab,"lulus 10% atau kurang, stop di atas 15%",cls,"--c8")+K("Kontrol berjamur",n1(pk)+"%",nKo?Math.round(nKg)+" dari "+Math.round(nKo)+" kontrol":"belum ada kontrol","","--c1")+K("Siap tabur",fdt(rdy),"","","--c6");
+ var dg="";
+ if(nKg>0)dg="Kontrol tanpa bibit ikut tercemar. Masalah ada di media atau steam: jeda air terlalu lama, steam kurang lama, atau baglog bocor.";
+ else if(pc>10)dg="Kontrol bersih tetapi baglog berbibit gagal. Periksa bibit (umur, bau, warna) dan cara tabur (ruang, tangan, alat, suhu baglog).";
+ else dg="Angka gagal masih dalam batas. Pertahankan protokol dan catat di HILYA.";
+ rows(el("t2"),["Ukuran","Nilai"],[{c:["Persen gagal",n1(pc)+"%"]},{c:["Kontrol berjamur",n1(pk)+"%"]},{tot:1,c:["Status",lab]}]);
+ el("s2").textContent=dg;
+ recBox("rec2","Rekomendasi otomatis steam dan kontaminasi",[nKg>0?"Kontrol tanpa bibit ikut berjamur: tahan batch, cek kebocoran baglog, kebersihan, dan validasi suhu inti.":"Kontrol tidak berjamur; fokus berikutnya adalah kualitas bibit dan kebersihan saat tabur.",pc>15?"Status stop: jangan menabur batch berikutnya sebelum waktu steam dan suhu inti diverifikasi dengan log.":pc>10?"Status waspada: ambil sampel lebih banyak dan telusuri batch, operator, serta posisi rak.":"Proses berada di batas baik; tetap simpan foto gejala dan nomor batch.","Pasang alarm pengingat saat api steam harus mulai, saat suhu inti tercapai, dan saat baglog siap tabur."]);
+ rows(el("t2g"),["Gejala","Dugaan"],[
+  {c:["Putih tipis, berhenti","Media terlalu basah, kering, atau bibit lemah"]},{c:["Tidak tumbuh, bau asam","Fermentasi: jeda terlalu lama"]},{c:["Hijau atau hitam hari 3 sampai 7","Steam kurang atau tabur kurang bersih"]},{c:["Putih lalu kuning atau basah","Baglog masih panas saat tabur, atau bakteri"]}]);
+}
+function calc3(){
+ var P=num("kP"),L=num("kL"),Ts=num("kTs"),Tu=num("kTu"),B=num("kB"),gC=num("gC"),cT=num("cT"),cO=num("cO"),ach=num("ach"),fC=num("fC"),fD=num("fD")/100||1,por=num("por")/100||.5;
+ var Vol=P*L*(Ts+Tu)/2,area=P*L;
+ var co2m3=B*gC/1000/1.8;
+ var dC=Math.max(1,cT-cO)/1e6,Q=co2m3/dC,achReq=Vol?Q/Vol:0;
+ var Qp=Vol*ach,Cst=Qp?cO+co2m3/Qp*1e6:0;
+ var nF=Math.ceil(Q/(fC*fD)),nFp=Math.ceil(Qp/(fC*fD));
+ var open=Q/3600/0.5/por;
+ var cls=Cst<=cT?"good":"bad";
+ el("kpi3").innerHTML=K("Volume kumbung",n1(Vol)+" m³",n1(area)+" m² lantai","","--c1")+K("Ventilasi untuk target",Math.round(Q).toLocaleString("id-ID")+" m³/jam",n1(achReq)+" kali per jam","","--c3")+K("CO₂ pada rencana",Math.round(Cst).toLocaleString("id-ID")+" ppm","ventilasi "+n1(ach)+" kali per jam",cls,"--c4")+K("Exhaust fan",nF+" unit","untuk target CO₂","","--c7");
+ rows(el("t3a"),["Ukuran","Nilai"],[
+  {c:["CO₂ dihasilkan",n2(co2m3)+" m³/jam"]},{c:["Ventilasi perlu (target "+Math.round(cT)+" ppm)",Math.round(Q).toLocaleString("id-ID")+" m³/jam"]},{c:["Ventilasi rencana",Math.round(Qp).toLocaleString("id-ID")+" m³/jam"]},
+  {c:["Fan untuk target",nF+" unit"]},{c:["Fan untuk rencana",nFp+" unit"]},{c:["Bukaan masuk minimal",n1(open)+" m² (kecepatan 0,5 m/s)"]}]);
+ el("s3a").textContent="Produksi CO₂ per baglog adalah asumsi kasar. Ukur dengan sensor CO₂ lalu sesuaikan angkanya. Efisiensi fan memperhitungkan hambatan paranet.";
+ var nJ=num("nJ")||1,nBr=num("nBr"),nFl=num("nFl"),nMn=num("nMn"),nJm=num("nJm"),tk=num("tkL");
+ var nz=Math.ceil(P/nJ)*nBr,lh=nz*nFl*nMn/1000,ld=lh*nJm;
+ rows(el("t3b"),["Ukuran","Nilai"],[
+  {c:["Jumlah nozzle",nz+" buah"]},{c:["Air per jam aktif",n1(lh)+" L"]},{c:["Air per hari",n1(ld)+" L"]},{c:["Tangki "+Math.round(tk)+" L cukup",ld?n1(tk/ld)+" hari":"-"]},{tot:1,c:["Per baglog per hari",B?n2(ld/B*1000)+" ml":"-"]}]);
+ el("s3b").textContent="Jarak nozzle dan debit tergantung nozzle yang dibeli. Cek debit di lembar spesifikasi.";
+ recBox("rec3","Rekomendasi otomatis kumbung",[Cst>cT?"CO₂ rencana melewati target: tambah debit ventilasi atau kurangi kepadatan.":"CO₂ rencana masih di bawah target; validasi dengan sensor.",ld>tk?"Tangki tidak cukup untuk satu hari aktif; tambah volume atau kurangi durasi kabut.":"Tangki cukup secara hitungan; sisakan cadangan.",open<0.5?"Bukaan masuk relatif kecil; lindungi dari hujan dan hama.":"Pastikan udara masuk dan exhaust tidak saling menghisap langsung.","Kabut sebaiknya menaikkan RH, bukan membasahi tubuh buah."]);
+}
+function calc4(){
+ var t=pd(el("tgl").value),hM=num("hM"),hP=num("hP"),hB=num("hB"),hr=M.hr||num("hr")||100;
+ var siklus=365/(hP+hr+hB);
+ var dc=["--c1","--c8","--c8","--c3","--c4","--c6","--c2","--c7"];
+ var ev=[["Tabur bibit",0,"Hari 0"],["Cek kontaminasi pertama",3,"Buang baglog hijau, hitam, atau berbau asam"],["Cek kontaminasi terakhir",7,"Kontrol dan baglog tabur"],["Miselium penuh",hM,"Mulai kondisi pemicu: RH 90 sampai 95%, CO₂ rendah"],["Pinhead muncul",hP,"Jaga RH, jangan semprot langsung"],["Panen pertama",hP+4,"Perkiraan, tergantung kondisi"],["Akhir masa panen",hP+hr,"Masa panen "+Math.round(hr)+" hari"],["Siklus bersih",hP+hr+hB,"Bersih-bersih kumbung dan rak"]];
+ el("tl4").innerHTML=ev.map(function(e,i){return '<li style="--dc:var('+dc[i]+')"><b>'+e[0]+'</b><span>'+fd(addD(t,e[1]))+' (hari '+e[1]+'). '+e[2]+'</span></li>';}).join("");
+ var bpw=(M.stw||5)*(M.bps||57),wk=bpw?(M.bg||0)/bpw:0,fill=addD(t,Math.ceil(wk*7));
+ el("kpi4").innerHTML=K("Panjang siklus",Math.round(hP+hr+hB)+" hari","dari tabur sampai bersih","","--c7")+K("Siklus per tahun",n1(siklus),"jika tabur berurutan","","--c3")+K("Pinhead",fd(addD(t,hP)),"","","--c4")+K("Akhir panen",fd(addD(t,hP+hr)),"","","--c2");
+ rows(el("t4"),["Ukuran","Nilai"],[{c:["Baglog per minggu",Math.round(bpw).toLocaleString("id-ID")]},{c:["Target baglog",Math.round(M.bg||0).toLocaleString("id-ID")]},{c:["Minggu pengisian",n1(wk)+" minggu"]},{tot:1,c:["Tabur terakhir kira-kira",fd(fill)]}]);
+ el("s4").textContent="Pengisian bertahap menghasilkan panen bertahap. Panen mulai sebelum kumbung penuh, tergantung tanggal tabur tiap batch.";
+ recBox("rec4","Rekomendasi otomatis jadwal",[wk>4?"Pengisian lebih dari 4 minggu: gunakan label batch dan zona rak.":"Tetapkan satu hari tetap untuk setiap batch.","Jadwalkan inspeksi hari ke-3 dan ke-7 untuk kontaminasi.","Panen berdasarkan kondisi tudung, bukan tanggal saja.","Sediakan jeda pembersihan sebelum batch baru masuk."]);
+}
+function calc5(){
+ var l1=num("aHy")+num("aPm")+num("aNz")+num("aTm")+num("aFn");
+ var l2=l1+num("aEs")+num("aSh")+num("aRl")+num("aCa")+num("aBx");
+ var l3=l2+num("aMh")+num("aSo")+num("aSi");
+ var nk=num("nKu")||1,th=num("thn")||1,sk=num("sik")||1,md=num("mdl"),bg=M.bg||0;
+ var rhI=num("rhInc"),rhF=num("rhFr"),tmin=num("tMin"),tmax=num("tMax"),co2a=num("co2Al"),mon=num("mistOn"),gap=num("mistGap"),fon=num("fanOn"),sample=num("sample");
+ el("lv5").innerHTML=K("Level 1",jt(l1*nk),"hygrostat, pompa, timer, fan"+(nk>1?" x"+nk:""),"","--c6")+K("Level 2",jt(l2*nk),"tambah ESP32 dan SHT31"+(nk>1?" x"+nk:""),"","--c1")+K("Level 3",jt(l3*nk),"tambah CO₂, atap, sirkulasi"+(nk>1?" x"+nk:""),"","--c7");
+ var den=bg*nk*sk*th;function pb(x){return den?rp(x*nk/den):"-";}
+ rows(el("t5"),["Level","Total","Per baglog","Terhadap modal"],[{c:["Level 1",rp(l1*nk),pb(l1),md?n1(l1*nk/md*100)+"%":"-"]},{c:["Level 2",rp(l2*nk),pb(l2),md?n1(l2*nk/md*100)+"%":"-"]},{c:["Level 3",rp(l3*nk),pb(l3),md?n1(l3*nk/md*100)+"%":"-"]}]);
+ var fanStart=Math.max(co2a-200,0),waterCycle=Math.max(1,Math.ceil(60/gap));
+ var tariff=num("tarif"),eKwh=(num("pomW")*num("jamP")+num("fanW")*num("jamF")+num("lampW")*num("jamL"))*nk/1000,eCost=eKwh*tariff;
+ el("autoPlan").innerHTML=[
+  ["Inkubasi","RH "+n1(rhI)+"%; kipas hanya saat suhu >"+n1(tmax)+"°C; kabut tidak diarahkan ke baglog"],
+  ["Pembentukan tubuh buah","RH "+n1(rhF)+"%; kabut "+n1(mon)+" detik, jeda minimal "+n1(gap)+" menit"],
+  ["Logika CO₂","Jika CO₂ ≥ "+n1(co2a)+" ppm, kipas ON "+n1(fon)+" menit; OFF setelah turun ke ≤ "+n1(fanStart)+" ppm"],
+  ["Batas suhu","Alarm di bawah "+n1(tmin)+"°C atau di atas "+n1(tmax)+"°C; hentikan kabut jika sensor gagal"],
+  ["Sensor & keselamatan","Baca tiap "+n1(sample)+" detik; gunakan MCB/ELCB, box tertutup, dan mode manual"],
+  ["Prioritas pembelian",l2<=md?"Level 2 masih di bawah modal yang disiapkan":"Uji Level 1 lebih dulu; naikkan ke Level 2 setelah data RH/CO₂ terkumpul"],["Utilitas per hari",n2(eKwh)+" kWh; sekitar "+rp(eCost)+"/hari"]
+ ].map(function(x){return '<div class="auto-box"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");
+ recBox("rec5","Rekomendasi otomatis otomasi",["Mulai dari Level 1 bila belum punya data sensor; validasi RH dan CO₂ selama 7 hari sebelum membeli modul tambahan.",rhF<85?"RH pembentukan tubuh buah terlihat rendah; naikkan bertahap dan pastikan ada sirkulasi agar tidak terjadi kondensasi.":rhF>95?"RH sangat tinggi; kurangi durasi kabut dan tingkatkan pertukaran udara untuk menekan bakteri.":"RH pembentukan tubuh buah berada di rentang kerja umum; tetap hindari air menggenang.","Pisahkan sensor dari semprotan langsung, beri pelindung radiasi, dan kalibrasi pembacaan sebelum membuat aturan otomatis.","Sediakan tombol manual OFF untuk pompa dan kipas serta alarm sensor putus; otomasi harus gagal ke kondisi aman.","Jangan membiarkan ESP32 atau relay terkena kabut. Gunakan box IP yang sesuai dan pisahkan jalur listrik dari air.","Nyalakan lampu terjadwal agar tubuh buah membentuk tudung lebih proporsional; cahaya tidak menggantikan ventilasi."]);
+}
+function calc6(){
+ var panen=M.panen||0,bg=M.bg||0;
+ var f=[num("f1"),num("f2"),num("f3"),num("f4")],fs=f.reduce(function(a,b){return a+b;},0)||1;
+ var ga=num("gA"),gb=num("gB"),gr=num("gR"),gs=ga+gb+gr||1, A=panen*ga/gs,B=panen*gb/gs,R=panen*gr/gs;
+ var hA=num("hA"),hB=num("hB"),pck=num("pck")||250,pckC=num("pckC"),cap=num("capD"),smp=num("smp")||1,dW=num("dW")/100,dP=num("dP"),freshRev=A*hA+B*hB,pack=Math.ceil((A+B)*1000/pck),packCost=pack*pckC, dry=panen*dW,dryRev=dry*dP;
+ var dayCap=Math.max(1,cap),days=Math.ceil((A+B)/dayCap),over=Math.max(0,(A+B)-dayCap),freshLife=smp<=5?"Sesuai target pendek jamur segar":"Uji umur simpan aktual dan jangan menjanjikan lebih lama dari hasil uji";
+ var yieldPerBag=bg?panen/bg:0;
+ el("kpi6").innerHTML=K("Total panen",n1(panen)+" kg","perkiraan dari tab Biaya dan laba","","--c6")+K("Panen layak jual",n1(A+B)+" kg","Grade A + B; reject "+n1(R)+" kg",R/panen<=.1?"good":"warn","--c3")+K("Pendapatan segar",jt(freshRev),"sebelum kemasan dan utilitas","","--c1")+K("Kemasan",pack.toLocaleString("id-ID"),"unit x "+n1(pck)+" gram","","--c4");
+ rows(el("t6f"),["Flush","Porsi","Perkiraan kg"],f.map(function(x,i){return {c:["Flush "+(i+1),n1(x/fs*100)+"%",n1(panen*x/fs)+" kg"]};}));
+ rows(el("t6g"),["Kategori","Porsi","Berat","Pendapatan"],[{c:["Grade A",n1(ga/gs*100)+"%",n1(A)+" kg",rp(A*hA)]},{c:["Grade B",n1(gb/gs*100)+"%",n1(B)+" kg",rp(B*hB)]},{c:["Reject / susut",n1(gr/gs*100)+"%",n1(R)+" kg", "- "]},{tot:1,c:["Total",n1((ga+gb+gr)/gs*100)+"%",n1(panen)+" kg",rp(freshRev)]}]);
+ rows(el("t6p"),["Ukuran","Nilai"],[{c:["Kebutuhan hari penanganan",days+" hari"]},{c:["Kapasitas harian",n1(dayCap)+" kg"]},{c:["Kelebihan yang belum tertangani",n1(over)+" kg"]},{c:["Potensi produk kering",n1(dry)+" kg x "+rp(dP)+"/kg"]},{c:["Pendapatan jika dikeringkan semua",rp(dryRev)]},{c:["Hasil per baglog",n2(yieldPerBag)+" kg"]},{tot:1,c:["Biaya kemasan segar",rp(packCost)]}]);
+ el("s6").textContent="Umur simpan: "+freshLife+". Panen ideal saat tepi tudung masih sedikit menggulung; gunakan wadah berventilasi dan dinginkan segera setelah panen.";
+ var sumRisk=Math.abs(fs-100); recBox("rec6","Rekomendasi otomatis panen dan mutu",[sumRisk>1?"Porsi flush belum berjumlah 100%; koreksi agar proyeksi panen tidak meleset.":"Distribusi flush berjumlah 100%; bandingkan dengan data panen aktual setiap batch.",R/panen>.1?"Reject lebih dari 10%: audit serangga, memar, air bebas, dan waktu panen.":"Reject masih terkendali; foto dan timbang setiap grade agar standar konsisten.",over>0?"Kapasitas penanganan harian kurang dari panen layak jual; tambah tenaga, kemasan, atau saluran penjualan.":"Kapasitas penanganan cukup untuk estimasi panen layak jual.","Pisahkan jamur grade A dan B sejak meja sortasi; beri label tanggal panen dan kode batch "+esc(num("batch")?el("batch").value:"-" )+".","Simpan catatan operator, suhu ruang, kondisi tudung, dan waktu dari panen ke pendinginan. Data ini lebih berguna daripada hanya mencatat total kilogram.","Jika tidak habis terjual dalam umur segar, siapkan jalur pengeringan atau produk olahan sesuai aturan pangan setempat."]); 
+ el("note6").innerHTML='<div class="note">Catatan penting: rendemen pengeringan dan umur simpan sangat tergantung metode serta kondisi produk. Jadikan input awal, lalu ganti dengan data uji usaha Anda.</div>';
+}
+function calc7(){
+ var years=Math.max(1,Math.min(20,Math.round(num("roiYear")))),cyc=Math.max(1,Math.round(num("roiCyc"))),bg=Math.max(1,num("roiBg")),fail=Math.min(100,num("roiFail"))/100,yieldK=num("roiYield"),price=num("roiPrice"),vCost=num("roiVar"),fix=num("roiFix"),cap=num("roiCap"),maint=num("roiMaint"),wc=num("roiWC"),pGrow=num("roiPriceG")/100,cGrow=num("roiCostG")/100,disc=num("roiDisc")/100,tax=num("roiTax")/100,delay=Math.max(0,Math.round(num("roiDelay")));
+ var n=years*cyc, invested=cap+wc, cum=0, totalRev=0,totalCost=0,totalNet=0,payback="Belum balik modal",rowsCF=[],npv=0;
+ for(var i=1;i<=n;i++){
+  var y=Math.floor((i-1)/cyc), growP=Math.pow(1+pGrow,y),growC=Math.pow(1+cGrow,y),rev=bg*(1-fail)*yieldK*price*growP, variable=bg*vCost*growC, fixed=fix*growC, upkeep=maint*growC, fee=rev*tax, net=rev-variable-fixed-upkeep-fee, cash=i<=delay?0:net, invest=i===1?invested:0;
+  cum+=cash-invest;totalRev+=rev;totalCost+=variable+fixed+upkeep+fee;totalNet+=cash-invest;npv+=cash/Math.pow(1+disc,y+1)-invest;
+  if(payback==="Belum balik modal"&&cum>=0)payback="Siklus "+i+" (tahun "+(y+1)+")";
+  rowsCF.push({c:[i,"Tahun "+(y+1),rp(rev),rp(variable+fixed+upkeep+fee),rp(invest),rp(cash-invest),rp(cum)]});
+ }
+ var roi=invested?totalNet/invested*100:0, margin=totalRev?totalNet/totalRev*100:0, annualized=invested&&years?((Math.max(0,totalNet)/invested)/years*100):0;
+ var firstRev=bg*(1-fail)*yieldK*price, firstFee=firstRev*tax, firstNet=firstRev-bg*vCost-fix-maint-firstFee;
+ var breakVar=Math.max(0,(firstRev-fix-maint-firstFee)/bg), targetVar=Math.max(0,(firstRev-fix-maint-firstFee-invested/n)/bg);
+ var baseCycle=firstNet, save500=bg*500, fail5=bg*.05*yieldK*price*(1-tax), price10=firstRev*.10*(1-tax), yield05=bg*(1-fail)*.05*price*(1-tax);
+ rows(el("t7d"),["Pengungkit","Dampak kas/siklus","Prioritas"],[
+  {c:["Turunkan biaya variabel Rp500/baglog",rp(save500),save500>0?"Tinggi":"Tidak relevan"]},
+  {c:["Turunkan gagal 5 poin persentase",rp(fail5),fail5>save500?"Sangat tinggi":"Tinggi"]},
+  {c:["Naikkan harga jual 10%",rp(price10),price10>save500?"Tinggi":"Sedang"]},
+  {c:["Naikkan hasil sehat 0,05 kg/baglog",rp(yield05),yield05>save500?"Tinggi":"Sedang"]},
+  {c:["Batas biaya variabel agar impas",rp(breakVar)+"/baglog","Jangan melebihi"]},
+  {tot:1,c:["Target biaya agar balik modal dalam horizon",rp(targetVar)+"/baglog",targetVar<vCost?"Perlu efisiensi":"Sudah tercapai"]}
+ ]);
+ el("kpi7").innerHTML=K("ROI kumulatif",n1(roi)+"%",years+" tahun; laba bersih "+jt(totalNet),roi>=0?"good":"bad","--c6")+K("Payback",payback,"berdasarkan kas kumulatif",payback!=="Belum balik modal"?"good":"warn","--c3")+K("NPV sederhana",jt(npv),"diskonto "+n1(disc*100)+"% per tahun",npv>=0?"good":"bad","--c1")+K("Kas akhir",jt(cum),"setelah "+n+" siklus",cum>=0?"good":"bad","--c7");
+ rows(el("t7a"),["Komponen","Nilai"],[{c:["Investasi awal + modal kerja",rp(invested)]},{c:["Total pendapatan",rp(totalRev)]},{c:["Total biaya operasional",rp(totalCost)]},{c:["Kas bersih setelah investasi",rp(totalNet)]},{c:["Margin kas terhadap pendapatan",n1(margin)+"%"]},{tot:1,c:["ROI tahunan rata-rata",n1(annualized)+"%"]}]);
+ rows(el("t7b"),["Indikator","Nilai"],[{c:["Pendapatan per siklus pertama",rp(bg*(1-fail)*yieldK*price)]},{c:["Biaya per siklus pertama",rp(bg*vCost+fix+maint+bg*(1-fail)*yieldK*price*tax)]},{c:["Kas bersih per siklus pertama",rp(bg*(1-fail)*yieldK*price-bg*vCost-fix-maint-bg*(1-fail)*yieldK*price*tax)]},{c:["Siklus per tahun",cyc+" siklus"]},{c:["Penerimaan ditunda",delay+" siklus"]},{tot:1,c:["Status kelayakan",npv>=0?"Layak pada asumsi ini":"Belum layak; ubah kapasitas, harga, atau biaya"]}]);
+ rows(el("t7c"),["Siklus","Tahun","Pendapatan","Biaya","Investasi","Arus kas","Kumulatif"],rowsCF);
+ el("s7").textContent="Simulasi ini menganggap penjualan rata-rata terjadi per siklus. Ganti angka dengan realisasi batch dan tambahkan biaya yang belum tercatat agar keputusan investasi tidak terlalu optimistis.";
+ recBox("rec7","Rekomendasi otomatis ROI dan cash flow",[npv<0?"NPV masih negatif: jangan menambah kapasitas sebelum harga, hasil sehat, biaya variabel, atau utilisasi kumbung diperbaiki.":"NPV positif pada asumsi ini; tetap lakukan uji sensitivitas sebelum investasi penuh.",payback==="Belum balik modal"?"Modal belum kembali dalam horizon simulasi; perpanjang horizon atau kurangi capex/modal kerja.":"Payback tercapai pada "+payback+". Sisihkan kas untuk perawatan sebelum mengambil laba.",delay>0?"Ada jeda penerimaan "+delay+" siklus; pertahankan modal kerja minimal untuk menutup biaya sebelum pembayaran masuk.":"Tidak ada jeda penerimaan dalam simulasi; cocokkan dengan kebiasaan pembayaran pelanggan.","Gunakan skenario konservatif: gagal lebih tinggi, harga tetap, dan biaya naik. Jika masih positif, rencana lebih tahan terhadap risiko.","Pisahkan investasi awal dari biaya operasional di pembukuan; evaluasi ulang setiap 3 siklus dengan data aktual.",targetVar<vCost?"Fokus pertama: turunkan biaya variabel dari "+rp(vCost)+" menjadi maksimal "+rp(targetVar)+" per baglog melalui resep, pembelian, dan pengurangan susut.":"Biaya variabel sudah memenuhi target balik modal pada horizon; pertahankan disiplin pembelian.",fail>.1?"Risiko kontaminasi masih tinggi: karantina batch, validasi suhu inti, kontrol kebersihan tabur, dan catat sumber kontaminasi per rak.":"Risiko gagal berada pada asumsi terkendali; jangan menaikkan kapasitas sebelum 3 batch berturut-turut stabil."]); 
+ el("note7").innerHTML='<div class="note">ROI bukan jaminan hasil usaha. Simulasi belum memasukkan depresiasi, bunga pinjaman, penyusutan alat, gaji pemilik, dan perubahan stok secara rinci.</div>';
+}
+function calc8(){
+ var method=String(el("pasMethod").value||"steam").toLowerCase(),dry=num("drySub"),sp=num("spawnPct"),mo=num("moistAct"),ph=num("phBath"),pt=num("pasTemp"),ptime=num("pasTime"),core=num("coreTemp"),cool=num("coolTime"),ino=num("inocTemp"),rt=num("roomTemp"),rh=num("rhAct"),co=num("co2Act"),lh=num("lightH"),spawn=dry*sp/100;
+ var pas="Perlu koreksi",pasNote="",isSteam=method.indexOf("steam")>=0,isHot=method.indexOf("air")>=0||method.indexOf("panas")>=0,isLime=method.indexOf("kapur")>=0;
+ if(isSteam){pas=core>=95&&ptime>=6?"Siap bersyarat":"Belum aman";pasNote=core>=95?"Suhu inti melewati 95°C; cocokkan lama tahan dengan catatan batch.":"Suhu inti belum mencapai 95°C; jangan mengandalkan suhu dinding drum.";}
+ else if(isHot){pas=pt>=74&&ptime>=1?"Siap bersyarat":"Belum aman";pasNote=pt>=74?"Suhu dan waktu minimal terlewati; tiriskan lalu tabur segera setelah dingin.":"Air panas belum cukup; ukur suhu di media, bukan hanya termometer panci.";}
+ else if(isLime){pas=ph>=11&&ptime>=12?"Siap bersyarat":"Belum aman";pasNote=ph>=11?"pH rendaman tinggi; bilas/tiriskan sesuai SOP dan ukur pH sebelum tabur.":"pH rendaman belum cukup tinggi untuk skenario kapur.";}
+ else if(method.indexOf("rendam")>=0||method.indexOf("semalam")>=0){pas=soakH>=8&&soakH<=16&&finalMo>=55&&finalMo<=65?"Hidrasi siap dikemas":"Koreksi hidrasi";pasNote=soakH>16?"Rendam terlalu lama; risiko asam/fermentasi meningkat.":"Ini hidrasi, bukan pasteurisasi. Setelah dikemas tetap steam/pasteurisasi sebelum bibit.";}
+ else {pas="Metode belum dikenali";pasNote="Gunakan steam, air panas, kapur, atau rendam semalam agar aturan skenario aktif.";}
+ var soakIn=num("soakIn"),soakOut=num("soakOut"),soakH=num("soakH"),postWater=num("postWater"),targetMo=num("targetMo8")/100,sgW=num("wS")/100,dedW=num("wD")/100,ded=num("ded"),lime=num("kap"),dedMethod=String(el("dedMethod").value||"kering").toLowerCase(),dedWater=num("dedWater"),dedDrain=num("dedDrain"),dedRet=Math.max(0,dedWater-dedDrain),dedTemp=num("dedTemp"),dedTime=num("dedTime"),dedCool=num("dedCool"),dedHot=dedMethod.indexOf("rebus")>=0||dedMethod.indexOf("kukus")>=0,dedHeatOk=!dedHot||(dedTemp>=80&&dedTime>=0.25&&dedCool<=30),drySolids=dry*(1-sgW)+ded*(1-dedW)+lime,waterAlready=dry*sgW+ded*dedW+Math.max(0,soakIn-soakOut)+postWater+dedRet,finalMass=drySolids+waterAlready,finalMo=finalMass?waterAlready/finalMass*100:0,neededWater=targetMo>0&&targetMo<1?drySolids*targetMo/(1-targetMo):0,postNeeded=Math.max(0,neededWater-(dry*sgW+ded*dedW+Math.max(0,soakIn-soakOut))),tempOk=ino<=30,moOk=mo>=55&&mo<=65,rhOk=rh>=85&&rh<=95,coOk=co<=800,roomOk=rt>=18&&rt<=28,gate=tempOk&&moOk&&rhOk&&coOk&&roomOk;
+ el("kpi8").innerHTML=K("Status pasteurisasi",pas,pasNote,pas==="Siap bersyarat"?"good":"bad","--c2")+K("Bibit per batch",n2(spawn)+" kg",n1(sp)+"% dari substrat kering","","--c4")+K("Gate tabur",gate?"LULUS":"TAHAN","suhu, air, RH, CO₂, suhu ruang",gate?"good":"bad","--c6")+K("Empat kunci","Media • Air • Suhu • Udara","cahaya membantu pembentukan tubuh buah","","--c8");
+ el("keys8").innerHTML=[["1. Makanan/media",moOk?"Substrat dan bibit harus konsisten; timbang bahan kering dan bibit.":"Kadar air tidak masuk rentang kerja; koreksi resep sebelum mengejar hasil."],["2. Air",moOk?"Air cukup tetapi tidak bebas menetes; validasi dengan berat dan uji genggam.":"Terlalu kering/basah meningkatkan gagal; ukur 5 sampel, jangan hanya satu baglog."],["3. Suhu",tempOk&&roomOk?"Suhu tabur dan ruang masih terkendali.":"Tahan tabur atau fruiting sampai suhu turun/naik ke zona kerja."],["4. Udara segar",coOk?"CO₂ aktual masih terkendali; amati bentuk tudung dan batang.":"Tambah pertukaran udara bertahap; CO₂ tinggi biasanya memanjangkan batang dan mengecilkan tudung."]].map(function(x){return '<div class="auto-box"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");
+ rows(el("t8a"),["Pemeriksaan","Nilai","Keputusan"],[{c:["Metode",method,pas]},{c:["Suhu media/air",n1(pt)+"°C",isHot&&pt>=74?"Lewat batas minimal":"Periksa ulang"]},{c:["Suhu inti",n1(core)+"°C",core>=95?"Tercapai":"Belum tercapai"]},{c:["Lama tahan",n1(ptime)+" jam",ptime>=6?"Cukup untuk skenario steam":"Tambah waktu / ikuti SOP"]},{c:["Pendinginan",n1(cool)+" jam",ino<=30?"Bisa ditabur setelah cek suhu":"Belum aman"]},{tot:1,c:["Catatan",pasNote,""]}]);
+ rows(el("t8b"),["Gate","Aktual","Status"],[{c:["Kadar air",n1(mo)+"%",moOk?"LULUS":"TAHAN"]},{c:["Suhu tabur",n1(ino)+"°C",tempOk?"LULUS":"TAHAN"]},{c:["RH ruang",n1(rh)+"%",rhOk?"LULUS":"TAHAN"]},{c:["CO₂",Math.round(co).toLocaleString("id-ID")+" ppm",coOk?"LULUS":"TAHAN"]},{c:["Suhu ruang",n1(rt)+"°C",roomOk?"LULUS":"TAHAN"]},{tot:1,c:["Keputusan akhir",gate?"BOLEH TABUR/FRUITING":"TAHAN DAN KOREKSI",""]}]);
+ rows(el("t8c"),["Parameter","Aktual","Sasaran kerja","Aksi lapangan"],[{c:["Air/media",n1(mo)+"%","55–65%",mo<55?"Tambah air sedikit dan aduk":mo>65?"Tiriskan/koreksi resep":"Pertahankan"]},{c:["Suhu tabur",n1(ino)+"°C","≤30°C",tempOk?"Pertahankan":"Tunda sampai dingin"]},{c:["RH fruiting",n1(rh)+"%","85–95%",rh<85?"Kabut singkat bertahap":rh>95?"Kurangi kabut, tambah udara":"Pertahankan"]},{c:["CO₂ fruiting",Math.round(co)+" ppm","≤800 ppm",coOk?"Pantau bentuk tudung":"Tambah FAE/kipas bertahap"]},{c:["Cahaya",n1(lh)+" jam","8–12 jam","Cahaya bantu morfologi; bukan pengganti udara"]}]);
+ rows(el("t8d"),["Komponen","Nilai"],[{c:["Air masuk saat rendam",n1(soakIn)+" L"]},{c:["Air terbuang",n1(soakOut)+" L"]},{c:["Air terserap/tertahan dari rendam",n1(Math.max(0,soakIn-soakOut))+" L"]},{c:["Air tambahan setelah dedak+kapur",n1(postWater)+" L"]},{c:["Kadar air akhir terhitung",n1(finalMo)+"%"]},{c:["Air tambahan yang dihitung menuju target",n1(postNeeded)+" L"]},{c:["Bibit untuk batch",n1(spawn)+" kg"]},{c:["Perlakuan dedak",dedMethod,dedHot?(dedHeatOk?"Panas cukup; tetap steam baglog":"Koreksi panas/pendinginan"):"Tidak dipanaskan"]},{c:["Air tertahan di dedak",n1(dedRet)+" L",dedHot?"Masuk hitungan kadar air":"- "]},{tot:1,c:["Keputusan hidrasi",finalMo>=55&&finalMo<=65&&dedHeatOk?"Masuk rentang kerja":"Koreksi air/proses"]}]);
+ el("s8d").textContent="Untuk metode ini, catat volume air yang benar-benar terbuang. Tanpa angka itu, air yang terserap tidak bisa dihitung dengan baik.";
+ el("s8").textContent="Model ini sengaja memisahkan sasaran teori dari keputusan lapangan. Jika angka sensor, bau, warna, atau tekstur bertentangan dengan kalkulator, tahan batch dan ikuti SOP keselamatan serta data historis kebun.";
+ recBox("rec8","Rekomendasi lapangan otomatis",[!gate?"Jangan tabur dulu: minimal satu gate masih TAHAN. Koreksi penyebabnya, lalu ukur ulang sebelum batch dibuka.":"Gate utama lulus, tetapi tetap lakukan inspeksi hari ke-3 dan ke-7.",pas!=="Siap bersyarat"?"Pasteurisasi belum memberi bukti cukup; simpan log suhu inti dan waktu tahan setiap batch.":"Pasteurisasi bersyarat lulus; jangan mencampur media yang belum dingin dengan bibit.",!moOk?"Prioritas pertama adalah mengunci kadar air aktual dengan timbang 5 sampel dan uji genggam.":"Air/media masuk rentang kerja; jaga konsistensi antarbaglog.",!coOk?"Prioritas udara: tambah pertukaran udara secara bertahap tanpa menjatuhkan RH terlalu cepat.":"Udara cukup menurut pembacaan; cocokkan dengan bentuk tubuh buah.","Empat kunci harus seimbang. Jangan memperbaiki satu unsur dengan merusak unsur lain, misalnya menaikkan kabut sampai kondensasi atau menambah kipas sampai media mengering.",method.indexOf("rendam")>=0||method.indexOf("semalam")>=0?"Metode rendam semalam boleh digunakan sebagai hidrasi: gunakan air bersih, 8–16 jam, buang air berlebih, tambahkan dedak+kapur, lalu koreksi air sedikit demi sedikit.":"Jika memakai rendam semalam, pilih metode itu pada input agar hitungan air terserap aktif.",String(el("sgNote").value||"").toLowerCase().indexOf("asam")>=0?"Bau asam setelah rendam adalah sinyal risiko fermentasi; jangan langsung diberi bibit.":"Bau normal dan tekstur tidak berlendir lebih aman, tetapi tetap lakukan pasteurisasi setelah pengemasan.",dedHot?(dedHeatOk?"Dedak panas boleh dicoba sebagai perlakuan tambahan; dinginkan sampai ≤30°C sebelum dicampur atau diberi bibit.":"Dedak belum siap dicampur: suhu/waktu pemanasan atau pendinginan belum aman."):"Dedak kering lebih sederhana dan lebih mudah dikontrol kadar airnya.","Merebus dedak tidak membunuh semua spora; jangan mengurangi standar steam hanya karena dedak sudah dipanaskan."]); 
+}
+function calc9(){
+ var method=String(el("mixMethod").value||"bulk").toLowerCase(),waterMode=String(el("mixWaterMode").value||"bertahap").toLowerCase(),spawnMode=String(el("spawnMode").value||"bulk").toLowerCase(),gap=num("mixGap"),score=num("mixScore"),bw=num("bagWeight"),spread=num("bagSpread"),samples=num("sampleMix"),kg=num("mixKg"),people=num("mixPeople"),clean=num("cleanScore"),spawnTemp=num("spawnAfter"),isRendam=method.indexOf("rendam")>=0,isLayer=method.indexOf("layer")>=0,isBulk=!isRendam&&!isLayer,postSteam=spawnTemp<=30,fast=gap<=2,uniform=score>=4&&spread<=3,cleanOk=clean>=4;
+ var risk=isRendam?"Sedang":isLayer?"Sedang–tinggi":"Rendah–sedang", riskClass=(isLayer||!uniform||!cleanOk)?"bad":(isRendam?"warn":"good");
+ var flow=isRendam?["Rendam serbuk SG 8–16 jam dengan air bersih.","Tiriskan dan catat volume air masuk serta air terbuang.","Campurkan dedak dan kapur setelah SG ditiriskan.","Tambahkan air sedikit demi sedikit sampai kadar air target.","Kemas tanpa memasukkan bibit.","Steam/pasteurisasi baglog.","Dinginkan tertutup sampai ≤30°C.","Masukkan bibit di ruang bersih; pilih bulk atau lapis sesuai SOP."] : isLayer?["Siapkan substrat yang sudah dipasteurisasi dan didinginkan.","Buat lapisan substrat dan bibit bergantian di dalam bag.","Jaga dosis bibit tiap lapisan agar tidak menumpuk di satu titik.","Padatkan seperti bantal tanpa rongga besar.","Tutup, labeli batch, lalu inkubasi."]:["Timbang serbuk, dedak, dan kapur dalam kondisi kering.","Aduk bahan kering sampai warna dan tekstur seragam.","Tambahkan sekitar 70% air, aduk, lalu koreksi sisa air bertahap.","Uji kadar air dari minimal "+Math.max(5,samples)+" titik.","Kemas tanpa bibit, lalu steam/pasteurisasi.","Dinginkan tertutup sampai ≤30°C.","Inokulasi bibit secara bulk/lapis di area bersih dan segera tutup bag."];
+ el("kpi9").innerHTML=K("Metode",isRendam?"Rendam SG":isLayer?"Layering":"Bulk mix",risk,"risiko campur","--c4")+K("Keseragaman",uniform?"LULUS":"KOREKSI","skor "+n1(score)+"/5; selisih "+n1(spread)+"%",uniform?"good":"bad","--c6")+K("Jeda ke steam",n1(gap)+" jam",fast?"lebih aman":"terlalu lama untuk media kaya nutrisi",fast?"good":"bad","--c2")+K("Status inokulasi",postSteam&&cleanOk?"SIAP BERSYARAT":"TAHAN","suhu "+n1(spawnTemp)+"°C; bersih "+n1(clean)+"/5",postSteam&&cleanOk?"good":"bad","--c3");
+ el("flow9").innerHTML=flow.map(function(x){return "<li>"+x+"</li>";}).join("");
+ rows(el("t9a"),["Risiko","Nilai","Tindakan"],[{c:["Metode",risk,isLayer?"Perkuat kontrol distribusi bibit":"Catat air dan keseragaman"]},{c:["Air",waterMode,waterMode.indexOf("bertahap")>=0?"Lebih mudah dikoreksi":"Uji ulang lebih sering"]},{c:["Jeda campur–steam",n1(gap)+" jam",fast?"Pertahankan":"Percepat steam"]},{c:["Nutrisi dedak",num("ded")+" kg/karung",num("ded")>4?"Risiko panas/kontaminasi naik":"Monitor suhu spawn run"]},{tot:1,c:["Risiko total",risk,riskClass==="bad"?"Perlu koreksi":"Bisa diuji"]}]);
+ rows(el("t9b"),["Kontrol","Target","Aktual","Status"],[{c:["Keseragaman adukan","≥4/5",n1(score)+"/5",score>=4?"LULUS":"ULANG ADUK"]},{c:["Selisih berat baglog","≤3%",n1(spread)+"%",spread<=3?"LULUS":"CEK ISI"]},{c:["Sampel timbang","≥5",Math.round(samples),samples>=5?"LULUS":"TAMBAH"]},{c:["Orang mengaduk","≥1",Math.round(people),people>=1?"LULUS":"- "]},{c:["Kebersihan","≥4/5",n1(clean)+"/5",cleanOk?"LULUS":"BERSIHKAN"]}]);
+ rows(el("t9c"),["Parameter","Nilai","Keputusan"],[{c:["Berat target baglog",n2(bw)+" kg","Timbang 5 sampel"]},{c:["Distribusi bibit",spawnMode,spawnMode.indexOf("bulk")>=0?"Aduk merata setelah dingin":"Gunakan lapisan tipis merata"]},{c:["Bahan per batch",n1(kg)+" kg","Bagi bila adukan tidak seragam"]},{tot:1,c:["Keputusan",uniform&&fast&&postSteam&&cleanOk?"METODE LAYAK DIUJI":"TAHAN, KOREKSI, DAN ULANGI",""]}]);
+ el("s9").textContent="Jangan memasukkan bibit sebelum pasteurisasi selesai. Untuk media kaya dedak, konsistensi campur dan kebersihan setelah pendinginan biasanya lebih menentukan daripada menambah air atau menaikkan dosis bibit tanpa kontrol.";
+ recBox("rec9","Rekomendasi metode pencampuran",[isBulk?"Bulk mix paling mudah distandarkan: bahan kering diseragamkan dulu, air masuk bertahap, lalu baglog dipasteurisasi.":isRendam?"Rendam SG cocok bila serbuk keras menyerap air lambat; catat air terbuang agar kadar akhir tidak diperkirakan.":"Layering dapat dipakai bila tidak ada mixer, tetapi distribusi bibit dan berat tiap lapisan harus diawasi.",waterMode.indexOf("bertahap")<0?"Ganti penambahan air sekali tuang menjadi bertahap agar bagian bawah tidak terlalu basah.":"Urutan air bertahap membantu koreksi kadar air dan mengurangi gumpalan dedak.",!uniform?"Ulangi pengadukan sampai warna, tekstur, dan kelembapan seragam sebelum dikemas.":"Keseragaman adukan cukup; tetap timbang minimal 5 baglog.",!cleanOk||!postSteam?"Tahan inokulasi: media harus dingin dan area bersih sebelum bibit dibuka.":"Alur sudah masuk akal untuk uji batch; catat kontaminasi dan waktu miselium penuh.","Bandingkan metode selama tiga batch dengan resep, ukuran baglog, dan durasi steam yang sama."]); 
+}
+function syncSl(){
+ el("sGag").value=num("gag");el("sHsl").value=num("hsl");el("sJual").value=num("jual");
+ el("vGag").textContent=n1(num("gag"))+"%";el("vHsl").textContent=n2(num("hsl"))+" kg";el("vJual").textContent=rp(num("jual"));
+}
+[["sGag","gag"],["sHsl","hsl"],["sJual","jual"]].forEach(function(p){el(p[0]).addEventListener("input",function(){el(p[1]).value=dfmt(el(p[0]).value);syncSl();upd();});});
+function chipState(){var b=num("bg");Array.prototype.forEach.call(el("chips").children,function(x){x.className=(+x.dataset.n===b)?"on":"";});}
+function upd(){calc0();calc1();calc2();calc3();calc4();calc5();calc6();calc7();calc8();calc9();chipState();save();}
+function save(){try{var o={};allIds().forEach(function(x){o[x.id]=el(x.id).value});localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;allIds().forEach(function(x){if(typeof o[x.id]==="string"&&o[x.id]!=="")el(x.id).value=o[x.id];});var tb=parseInt(localStorage.getItem(KEY+"_tab"),10);if(tb>=0&&tb<TABS.length)showTab(tb);}catch(e){}}
+el("reset").onclick=function(){allIds().forEach(function(x){el(x.id).value=defv(x);});syncSl();upd();};
+el("print").onclick=function(){window.print();};
+el("copy").onclick=function(){
+ var t="Kalkulator penjamuran: "+Math.round(M.bg)+" baglog\nTotal biaya: "+rp(M.total)+"\nBiaya per baglog: "+rp(M.bg?M.total/M.bg:0)+"\nPanen: "+n1(M.panen)+" kg\nPendapatan: "+rp(M.pend)+"\nLaba: "+rp(M.laba);
+ var b=el("copy");
+ try{navigator.clipboard.writeText(t).then(function(){b.textContent="Tersalin";setTimeout(function(){b.textContent="Salin ringkasan";},1500);},function(){b.textContent="Gagal menyalin";});}catch(e){b.textContent="Gagal menyalin";}
+};
+var TH=["auto","light","dark"],THN={auto:"otomatis",light:"terang lembut",dark:"gelap"},thi=0;
+function applyTheme(){var m=TH[thi];if(m==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",m);el("theme").textContent="Tema: "+THN[m];}
+el("theme").onclick=function(){thi=(thi+1)%3;applyTheme();try{localStorage.setItem(KEY+"_theme",String(thi));}catch(e){}};
+try{var tv=parseInt(localStorage.getItem(KEY+"_theme"),10);if(tv>=0&&tv<3)thi=tv;}catch(e){}
+applyTheme();load();syncSl();upd();
+</script>
+</body>
+</html>
